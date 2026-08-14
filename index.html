@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F3EEE6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>小书房 · 多房间 3D</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo">🛋️</span>
+      <div>
+    <div class="title">我的小窝</div>
+        <div class="subtitle" id="sel-name">点一下家具就能拖动它</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-help" title="使用说明" aria-label="使用说明">?</button>
+  </header>
+
+  <div id="rooms"></div>
+
+  <nav id="toolbar">
+    <button class="tool" id="btn-add">📦<small>仓库</small></button>
+    <button class="tool" id="btn-light" disabled>💡<small>灯光</small></button>
+    <button class="tool" id="btn-rotate-l">↺<small>左转</small></button>
+    <button class="tool" id="btn-rotate">↻<small>右转</small></button>
+    <button class="tool danger" id="btn-delete">🗑<small>删除</small></button>
+    <button class="tool" id="btn-view">🎥<small>视角</small></button>
+    <button class="tool" id="btn-reset">↺<small>复原</small></button>
+  </nav>
+
+  <div id="warehouse" class="hidden">
+    <div class="wh-backdrop" id="wh-backdrop"></div>
+    <div class="wh-sheet">
+      <div class="wh-head"><span>仓库 · <b id="wh-room">书房</b></span><button id="btn-wh-close" aria-label="关闭">✕</button></div>
+      <div class="wh-grid" id="wh-grid"></div>
+    </div>
+  </div>
+
+  <div id="help" class="hidden">
+    <div class="help-card">
+      <h3>怎么玩</h3>
+      <ul>
+        <li><b>换房间</b>：顶部点「书房 / 卧室 / 客厅 / 卫生间 / 厨房 / 阳台」，每个房间家具和色调都不一样。</li>
+        <li><b>加家具</b>：点底部「仓库」，从当前房间的清单里挑一件，点一下就放进房间（带弹出动画）。</li>
+        <li><b>开灯关灯</b>：选中落地灯、吊灯、台灯等灯具，点「灯光」就能开关，营造不同氛围（状态会自动保存）。</li>
+        <li><b>拖动</b>：按住家具在地面挪动位置。</li>
+        <li><b>旋转 / 删除</b>：选中后点「旋转」（每次 15°）或「删除」。</li>
+        <li><b>看整体</b>：空地拖动转视角，捏合/滚轮缩放，「视角」复位。</li>
+        <li><b>自动保存</b>：每个房间的摆法分别存本机，下次打开还在。</li>
+      </ul>
+      <p class="tip">在 Apple Vision Pro 上：用 Safari 打开 → 分享 → 添加到主屏幕，就能当独立 App 用。</p>
+      <button class="close-help" id="btn-help-close">知道了</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <div id="error" class="hidden"></div>
+
+  <script type="module" src="main.js"></script>
+  <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+</body>
+</html>
