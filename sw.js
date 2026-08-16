@@ -1,4 +1,4 @@
-var CACHE = 'cozyroom-v1';
+var CACHE = 'cozyroom-v2';
 var ASSETS = [
   './',
   './index.html',
@@ -33,6 +33,21 @@ self.addEventListener('activate', function(e) {
 
 self.addEventListener('fetch', function(e) {
   if (e.request.method !== 'GET') return;
+  var url = new URL(e.request.url);
+  // service worker 自身：永远走网络，保证能更新
+  if (url.pathname.endsWith('sw.js')) { e.respondWith(fetch(e.request)); return; }
+  // HTML / JS / CSS：网络优先，确保拿到最新代码；失败再回退缓存（仍可离线）
+  if (/\.(html|js|css)$/.test(url.pathname) || url.pathname === '/' || url.pathname.endsWith('/')) {
+    e.respondWith(
+      fetch(e.request).then(function(resp) {
+        var clone = resp.clone();
+        caches.open(CACHE).then(function(c) { c.put(e.request, clone); });
+        return resp;
+      }).catch(function() { return caches.match(e.request); })
+    );
+    return;
+  }
+  // 其余静态资源（图片等）：缓存优先
   e.respondWith(
     caches.match(e.request).then(function(cached) {
       if (cached) return cached;

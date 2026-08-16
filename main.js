@@ -1,6 +1,18 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import * as THREE from './vendor/three.module.js';
+import { OrbitControls } from './vendor/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from './vendor/addons/geometries/RoundedBoxGeometry.js';
+
+// 设备 / 浏览器能力检查（Vision Pro 等环境下 WebGL 可能被限制或不支持 ES 模块）
+(function () {
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) throw new Error('WebGL 不可用');
+  } catch (e) {
+    if (window.__showError) window.__showError('当前浏览器 / 设备似乎不支持 WebGL，无法显示 3D 画面。<br>请确认 Safari 已开启硬件加速，或改用「添加到主屏幕」的独立 App 方式打开。', true);
+    throw e;
+  }
+})();
 
 // ============================================================
 //  小窝 · 多房间 3D 摆放工具
@@ -335,7 +347,13 @@ for (const id of Object.keys(ROOMS)) for (const c of ROOMS[id].catalog) NAMES[c.
 //  渲染器 / 场景 / 相机 / 灯光
 // ============================================================
 const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) {
+  if (window.__showError) window.__showError('无法创建 3D 画面（WebGL 初始化失败）：<br><b>' + (e && e.message ? e.message : e) + '</b><br><small>请确认 Vision Pro 的 Safari 已开启硬件加速，或改用「添加到主屏幕」的独立 App 方式打开。</small>', true);
+  throw e;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
@@ -676,6 +694,7 @@ try {
   loadRoom('study');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   animate();
+  window.__APP_OK = true;
 } catch (err) {
   const e = document.getElementById('error');
   e.textContent = '加载失败：' + (err && err.message ? err.message : err);

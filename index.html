@@ -11,14 +11,6 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
   <title>小书房 · 多房间 3D</title>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./vendor/three.module.js",
-      "three/addons/": "./vendor/addons/"
-    }
-  }
-  </script>
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -75,6 +67,31 @@
 
   <div id="error" class="hidden"></div>
 
+  <script>
+    window.__APP_OK = false;
+    function __showError(html, reloadable) {
+      var e = document.getElementById('error');
+      if (!e) return;
+      var btn = reloadable ? '<button onclick="location.reload(true)" style="margin-top:18px;padding:12px 22px;border:none;border-radius:14px;background:#8FA761;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">强制刷新</button>' : '';
+      e.innerHTML = '<div style="max-width:440px;line-height:1.7;font-size:15px;">' + html + '</div>' + btn;
+      e.classList.remove('hidden');
+    }
+    window.addEventListener('error', function (ev) {
+      if (window.__APP_OK) { try { console.error(ev); } catch (_) {} return; }
+      var m = (ev && ev.message) || (ev && ev.error && ev.error.message) || '脚本加载 / 运行出错';
+      __showError('页面出错了：<br><b>' + m + '</b><br><small style="color:#9a4a3a">多半是 Vision Pro 的 Safari 拦截了脚本或网络。可点「强制刷新」重试；若仍不行，试着在 Safari 里「添加到主屏幕」后用独立 App 打开。</small>', true);
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      if (window.__APP_OK) { try { console.error(ev); } catch (_) {} return; }
+      var m = (ev && ev.reason && (ev.reason.message || ev.reason)) || '异步加载失败';
+      __showError('加载出错：<br><b>' + m + '</b>', true);
+    });
+    setTimeout(function () {
+      if (!window.__APP_OK) {
+        __showError('初始化超时：3D 画面没有启动。<br>多半是 Vision Pro 的 Safari 没有成功加载脚本（常见原因：网络被拦截、或浏览器对 ES 模块支持异常）。<br>请点「强制刷新」；若多次无效，退出 Safari 重进，或用「添加到主屏幕」的独立 App 方式打开。', true);
+      }
+    }, 6000);
+  </script>
   <script type="module" src="main.js"></script>
   <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </body>
