@@ -94,16 +94,16 @@
   </script>
   <script type="module" src="main.js"></script>
   <script>
-    // 清理旧的 Service Worker（如 cozyroom-v1），避免旧缓存一直喂给 Vision Pro 导致空白
+    // 卸载所有旧的 Service Worker（含正在循环刷新的 v3），彻底停掉闪屏/反复刷新
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
         regs.forEach(function (r) {
-          if (r.scope && r.scope.indexOf('/cozy-room/') !== -1 && (r.active && r.active.scriptURL.indexOf('?v=3') === -1)) {
+          if (r.scope && r.scope.indexOf('/cozy-room/') !== -1) {
             try { r.unregister(); } catch (e) {}
           }
         });
       }).catch(function () {});
-      navigator.serviceWorker.register("sw.js?v=3").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=4").catch(function () {});
     }
   </script>
 </body>
