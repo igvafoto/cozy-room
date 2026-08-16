@@ -15,6 +15,10 @@ self.addEventListener('activate', function (e) {
     })
   );
   self.clients.claim();
+  // 新版本装好后，自动重载一次当前页面，立刻用干净代码接管（仅一次，不会循环）
+  self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cls) {
+    cls.forEach(function (c) { try { c.navigate(c.url); } catch (e) {} });
+  });
 });
 
 self.addEventListener('fetch', function (e) {
