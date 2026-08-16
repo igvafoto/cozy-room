@@ -98,7 +98,7 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
         regs.forEach(function (r) {
-          if (r.scope && r.scope.indexOf('/cozy-room/') !== -1) {
+          if (r.scope && r.scope.indexOf('/cozy-room/') !== -1 && (!r.active || r.active.scriptURL.indexOf('?v=4') === -1)) {
             try { r.unregister(); } catch (e) {}
           }
         });
