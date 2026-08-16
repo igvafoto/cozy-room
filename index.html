@@ -93,6 +93,18 @@
     }, 6000);
   </script>
   <script type="module" src="main.js"></script>
-  <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+  <script>
+    // 清理旧的 Service Worker（如 cozyroom-v1），避免旧缓存一直喂给 Vision Pro 导致空白
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) {
+          if (r.scope && r.scope.indexOf('/cozy-room/') !== -1 && (r.active && r.active.scriptURL.indexOf('?v=3') === -1)) {
+            try { r.unregister(); } catch (e) {}
+          }
+        });
+      }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=3").catch(function () {});
+    }
+  </script>
 </body>
 </html>
